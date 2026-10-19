@@ -5,7 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"; hook=\"$root/hooks/check-shared-feedback.mjs\"; if [ -f \"$hook\" ]; then node \"$hook\"; else printf '{}'; fi"
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"; hook=\"$root/hooks/check-shared-feedback.mjs\"; if [ -f \"$hook\" ]; then node \"$hook\"; else printf '{}'; fi",
+            "timeout": 10
           }
         ]
       }
@@ -16,7 +17,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"; hook=\"$root/hooks/check-after-mockup-edit.mjs\"; if [ -f \"$hook\" ]; then node \"$hook\"; else printf '{}'; fi"
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"; hook=\"$root/hooks/check-after-mockup-edit.mjs\"; if [ -f \"$hook\" ]; then node \"$hook\"; else printf '{}'; fi",
+            "timeout": 10
           }
         ]
       }
@@ -27,7 +29,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"; hook=\"$root/hooks/check-pending.mjs\"; if [ -f \"$hook\" ]; then node \"$hook\"; else printf '{}'; fi"
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-$CLAUDE_PROJECT_DIR}\"; hook=\"$root/hooks/check-pending.mjs\"; if [ -f \"$hook\" ]; then node \"$hook\"; else printf '{}'; fi",
+            "timeout": 10
           }
         ]
       }
