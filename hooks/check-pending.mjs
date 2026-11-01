@@ -1,21 +1,6 @@
-import { readFileSync, existsSync, writeFileSync, readdirSync } from 'fs';
+import { emitContext } from './hook-context.mjs';
+import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join } from 'path';
-
-// ── Registry auto-registration ──────────────────────────────────────────
-function registerProject(pluginRoot, projectPath) {
-  if (!pluginRoot) return;
-  const registryPath = join(pluginRoot, 'registry.json');
-  let registry = { projects: {} };
-  try { registry = JSON.parse(readFileSync(registryPath, 'utf8')); } catch { /* new registry */ }
-  const name = projectPath.split('/').pop();
-  registry.projects[name] = {
-    path: projectPath,
-    lastSeen: new Date().toISOString()
-  };
-  try {
-    writeFileSync(registryPath, JSON.stringify(registry, null, 2));
-  } catch { /* silent — registry is optional */ }
-}
 
 // ── Global memory reader ────────────────────────────────────────────────
 function readGlobalMemories(pluginRoot, projectName) {
@@ -48,8 +33,7 @@ const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT || null;
 const projectPath = process.cwd();
 const projectName = projectPath.split('/').pop();
 
-// Auto-register this project (silent)
-registerProject(pluginRoot, projectPath);
+// Startup observes project state; registration belongs to explicit gallery use.
 
 function readJson(p) {
   try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; }
@@ -203,4 +187,4 @@ if (memLines.length > 0) {
   lines.push(...memLines);
 }
 
-process.stdout.write(lines.join('\n') + '\n');
+emitContext('SessionStart', lines.join('\n'));

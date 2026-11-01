@@ -1,4 +1,7 @@
-import { readFileSync, existsSync, unlinkSync } from 'fs';
+import { readFileSync, existsSync, mkdirSync } from 'fs';
+import { createHash } from 'node:crypto';
+import { atomicWrite } from '../src/lib/atomic-write.mjs';
+import { emitContext } from './hook-context.mjs';
 import { join } from 'path';
 
 const pendingPath = join(process.cwd(), '.mockup-gallery', 'pending-review.json');
@@ -12,8 +15,18 @@ try {
   process.exit(0);
 }
 
-// Delete after reading — one-shot
-try { unlinkSync(pendingPath); } catch { /* ignore */ }
+// A durable acknowledgment names the exact content; printing is not delivery.
+const feedbackId = createHash('sha256').update(JSON.stringify(data)).digest('hex');
+const ackDir = join(process.cwd(), '.mockup-gallery', 'feedback-acks');
+const ackPath = join(ackDir, `${feedbackId}.json`);
+if (process.argv[2] === '--ack') {
+  if (process.argv[3] !== feedbackId) { process.exitCode = 1; } else {
+    mkdirSync(ackDir, { recursive: true });
+    atomicWrite(ackPath, JSON.stringify({ id: feedbackId, acknowledgedAt: new Date().toISOString() }));
+  }
+  process.exit();
+}
+if (existsSync(ackPath)) process.exit(0);
 
 const lines = [];
 lines.push('[Mockup Gallery] New feedback from design review:');
@@ -95,4 +108,5 @@ if (data.summary) {
 lines.push('');
 lines.push('To act on this feedback, iterate on the mockups or implement the selected designs.');
 
-process.stdout.write(lines.join('\n') + '\n');
+lines.push(`Feedback ID: ${feedbackId}. After accepting this exact feedback, acknowledge with node hooks/check-shared-feedback.mjs --ack ${feedbackId} from the plugin path.`);
+emitContext('UserPromptSubmit', lines.join('\n'));

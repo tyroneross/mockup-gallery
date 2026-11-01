@@ -145,5 +145,5 @@ test('share-with-claude reads current session data and hook surfaces candidate a
   assert.match(hook.stdout, /Change: Use the scratch layout first\./);
   assert.match(hook.stdout, /\/dashboard \(2\/2\).*dash-v2\.html/);
   assert.match(hook.stdout, /Unassigned picks:/);
-  assert.equal(fs.existsSync(pendingPath), false, 'shared feedback should be one-shot');
+  assert.equal(fs.existsSync(pendingPath), true, 'feedback remains until explicit acknowledgment');
 });

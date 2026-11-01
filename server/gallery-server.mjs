@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { atomicWrite } from '../src/lib/atomic-write.mjs';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -1179,7 +1180,7 @@ function handler(req, res) {
       };
 
       const dest = path.join(STORAGE_DIR, 'pending-review.json');
-      fs.writeFileSync(dest, JSON.stringify(review, null, 2), 'utf8');
+      atomicWrite(dest, JSON.stringify(review, null, 2));
       console.log(`[share-with-claude] wrote ${dest}`);
       return json(res, { ok: true, file: 'pending-review.json' });
     } catch (e) {

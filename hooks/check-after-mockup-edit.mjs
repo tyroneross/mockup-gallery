@@ -1,3 +1,4 @@
+import { editedPaths, emitContext } from './hook-context.mjs';
 /**
  * PostToolUse hook — fires after Write/Edit on mockup HTML files.
  * Checks if gallery has pending feedback to surface.
@@ -18,21 +19,13 @@ try {
 let parsed;
 try { parsed = JSON.parse(input); } catch { process.exit(0); }
 
-const toolName = parsed.tool_name;
-const filePath = parsed.tool_input?.file_path || parsed.tool_input?.command || '';
-
-// Only trigger on Write/Edit to mockup HTML files
-if (!['Write', 'Edit'].includes(toolName)) process.exit(0);
-if (!filePath.includes('mockup') || !filePath.endsWith('.html')) process.exit(0);
-
+const editedFiles = editedPaths(parsed).filter(p => p.includes('mockup') && p.endsWith('.html'));
+if (!editedFiles.length) process.exit(0);
 // Check for pending-review.json first (shared via button)
 const pendingPath = join(process.cwd(), '.mockup-gallery', 'pending-review.json');
 if (existsSync(pendingPath)) {
   // Let the UserPromptSubmit hook handle this — just nudge
-  process.stdout.write(
-    '[Mockup Gallery] There is pending feedback from the gallery. ' +
-    'It will be shown on your next message, or run /mockup-gallery feedback to see it now.\n'
-  );
+  emitContext('PostToolUse', '[Mockup Gallery] Pending design feedback is retained and will be shown on your next message.');
   process.exit(0);
 }
 
@@ -60,12 +53,14 @@ const items = Array.isArray(selections.selections) ? selections.selections : [];
 if (items.length === 0) process.exit(0);
 
 // Find feedback relevant to the file just edited
-const editedName = filePath.split('/').pop().replace('.html', '');
+const allMessages = [];
+const editedNames = editedFiles.map(p => p.split('/').pop().replace('.html', ''));
+for (const editedName of editedNames) {
 const relevant = items.find(i =>
   (i.file || '').replace('.html', '') === editedName
 );
 
-if (!relevant) process.exit(0);
+if (!relevant) continue;
 
 // Surface relevant feedback for the mockup that was just edited
 const lines = [];
@@ -86,5 +81,8 @@ for (const comp of (relevant.components || [])) {
 }
 
 if (lines.length > 1) {
-  process.stdout.write(lines.join('\n') + '\n');
+  allMessages.push(lines.join('\n')); 
 }
+
+}
+emitContext('PostToolUse', allMessages.join('\n\n'));
