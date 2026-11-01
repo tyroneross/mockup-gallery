@@ -1,5 +1,6 @@
 import { readFileSync, existsSync, mkdirSync } from 'fs';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { atomicWrite } from '../src/lib/atomic-write.mjs';
 import { emitContext } from './hook-context.mjs';
 import { join } from 'path';
@@ -108,5 +109,7 @@ if (data.summary) {
 lines.push('');
 lines.push('To act on this feedback, iterate on the mockups or implement the selected designs.');
 
-lines.push(`Feedback ID: ${feedbackId}. After accepting this exact feedback, acknowledge with node hooks/check-shared-feedback.mjs --ack ${feedbackId} from the plugin path.`);
+const shellQuote = value => "'" + value.replaceAll("'", "'\\''") + "'";
+const ackCommand = `${shellQuote(process.execPath)} ${shellQuote(fileURLToPath(import.meta.url))} --ack ${feedbackId}`;
+lines.push(`Feedback ID: ${feedbackId}. After accepting this exact feedback, acknowledge with ${ackCommand} from this project directory (${process.cwd()}).`);
 emitContext('UserPromptSubmit', lines.join('\n'));
