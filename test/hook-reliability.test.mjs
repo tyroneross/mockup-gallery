@@ -7,7 +7,12 @@ import { spawnSync } from 'node:child_process';
 import { editedPaths } from '../hooks/hook-context.mjs';
 
 test('Codex multifile changes preserve all paths', () => {
-  assert.deepEqual(editedPaths({tool_name:'apply_patch',tool_input:{command:'*** Update File: mockups/a.html\n*** Move to: mockups/b.html'}}), ['mockups/a.html','mockups/b.html']);
+  const patch = '*** Update File: mockups/a.html\n*** Move to: mockups/b.html';
+  for (const tool of ['apply_patch', 'functions.apply_patch']) {
+    for (const input of [patch, {command: patch}, {input: patch}, {patch}]) {
+      assert.deepEqual(editedPaths({tool_name: tool, tool_input: input}), ['mockups/a.html', 'mockups/b.html']);
+    }
+  }
 });
 
 test('feedback survives output, rejects stale ack, and acknowledges exact content', () => {
